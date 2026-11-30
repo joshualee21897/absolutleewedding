@@ -20,7 +20,7 @@ You don't need any coding knowledge. Set aside about 20 minutes.
 | `img/icon-cocktail.png`, `icon-chair.png`, `icon-rings.png`, `icon-cutlery.png`, `icon-moon.png` | The watercolour icons beside each time in "Wedding programme". |
 | `img/banner.webp` / `.png` | The watercolour ribbon behind every section heading (the heading text shrinks to fit it). |
 | `img/heart-frames.webp` / `.png`, `img/heart-knot.png` | The two heart frames in "Our story" (and the little string heart that pulses). |
-| `img/childhood-joshua.jpg`, `img/childhood-rochelle.jpg` | *(you add these)* Your childhood photos, shown inside the two hearts. Square or portrait, faces centred, under 250KB. A missing photo shows a soft cream fill. |
+| `img/childhood-rochelle.jpg` (left heart, added), `img/childhood-joshua.jpg` (right heart, *you add this*) | Your childhood photos, shown inside the two hearts. Square or portrait, faces centred, under 250KB. A missing photo shows a soft cream fill. |
 | `img/icon-resort.png` | *(optional)* A watercolour illustration of the resort, shown above the venue name in "The venue" (about 120px wide). Nothing shows there until you add it. |
 | `img/boy-kneel.png`, `img/girl-heart.png` | The proposal scene at the top of the invite (he kneels with the ring, she holds a heart). |
 | `img/boy-kneel-closed.png` | *(optional)* The kneeling drawing with the ring box **closed**. If you add it, the box opening becomes a crossfade between your two drawings instead of the drawn-on lid. |
