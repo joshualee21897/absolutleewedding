@@ -189,9 +189,10 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 /* our story: two heart frames with childhood photos (positions are % of the artwork, measured from its windows) */
 .hearts{position:relative;width:92%;max-width:520px;aspect-ratio:1400/572;margin:2px auto 0}
 .hearts-art{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.hp-photo{position:absolute;background:#f5efe3;clip-path:url(#heart-win);overflow:hidden}
-.hp-photo.l{left:5.2%;top:11%;width:36.2%;height:71.5%}
-.hp-photo.r{left:57.6%;top:11.8%;width:36.6%;height:73.5%}
+/* each photo is cut to the exact shape of its window in the frame artwork (grown a little so it tucks under the frame) */
+.hp-photo{position:absolute;background:#f5efe3;overflow:hidden;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.hp-photo.l{left:5.57%;top:11.36%;width:35.43%;height:70.8%;-webkit-mask-image:url("img/heart-mask-l.png");mask-image:url("img/heart-mask-l.png")}
+.hp-photo.r{left:58%;top:12.06%;width:36%;height:73.43%;-webkit-mask-image:url("img/heart-mask-r.png");mask-image:url("img/heart-mask-r.png")}
 .hp-photo img{width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:0;transition:opacity .4s}
 .hp-photo.ok img{opacity:1}
 .hearts-knot{position:absolute;left:45.36%;top:53.15%;width:8.29%;height:17.48%;transform-origin:50% 85%;pointer-events:none;opacity:0}
@@ -231,11 +232,12 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 .fc-soon{font-size:clamp(.58rem,5.4cqw,.8rem);font-weight:500;color:var(--ink2);line-height:1.3;padding:0 10%}
 .fc-hint{position:absolute;top:3.2%;left:50%;transform:translateX(-50%);z-index:2;font-size:clamp(.56rem,5cqw,.7rem);font-weight:600;color:var(--ink);background:rgba(251,247,239,.94);border:1px solid rgba(62,90,68,.2);padding:2px 8px;border-radius:999px;white-space:nowrap}
 /* back: text inside the wavy border (safe area 16% sides, 14% top/bottom), sized from the card width */
-.fc-safe{position:absolute;inset:14% 16%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;text-align:center;color:var(--ink)}
-.fc-btitle{font-family:var(--display);font-style:italic;font-size:clamp(.82rem,9cqw,1.2rem);line-height:1.15}
+.fc-safe{position:absolute;inset:19% 14% 20%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;text-align:center;color:var(--ink)}
+.fc-btitle{font-family:var(--display);font-style:italic;font-size:clamp(.74rem,8cqw,1.1rem);line-height:1.1}
 .fc-date{font-size:clamp(.54rem,4.6cqw,.7rem);font-weight:500;letter-spacing:.12em;text-transform:uppercase}
-.fc-text{font-size:clamp(.64rem,6.2cqw,.85rem);line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.fc-again{font-size:clamp(.54rem,4.6cqw,.68rem);font-weight:600;color:var(--ink2);margin-top:1cqw}
+.fc-text{font-size:clamp(.62rem,6.4cqw,.85rem);line-height:1.32;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
+.fc-again{font-size:clamp(.5rem,4.2cqw,.66rem);font-weight:600;color:var(--ink2);margin-top:.5cqw}
+@media (max-width:370px){ .fc-safe{inset:17% 12% 17%} .fc-again{display:none} }   /* tiny cards: room for longer stories */
 .fc-cap{margin-top:8px;font-family:var(--display);font-style:italic;font-size:1rem;line-height:1.2;text-align:center}
 @media (min-width:900px){
   .story-row{gap:16px}
@@ -425,7 +427,6 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
       <feComposite in="b" in2="ga" operator="in"/>
     </filter>
     <!-- heart window for the childhood photos (scales with the box) -->
-    <clipPath id="heart-win" clipPathUnits="objectBoundingBox"><path d="M.5 .98 C.22 .78 .01 .58 .02 .32 C.03 .08 .33 -.03 .5 .19 C.67 -.03 .97 .08 .98 .32 C.99 .58 .78 .78 .5 .98Z"/></clipPath>
     <filter id="sketch"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
     <path id="heartP" d="M50 86 C22 66 14 48 26 36 C36 26 48 32 50 42 C52 32 64 26 74 36 C86 48 78 66 50 86Z"/>
   </defs>
@@ -783,8 +784,8 @@ const CONFIG = {
     { title: "first few dates",       frame: "card-j-giraffe",  img: "img/story-1.jpg", date: "[year]",     text: "[a line about this moment]" },
     { title: "officially dating",     frame: "card-q-redpanda", img: "img/story-2.jpg", date: "[year]",     text: "[a line about this moment]" },
     { title: "first overseas trip",   frame: "card-j-giraffe",  img: "img/story-3.jpg", date: "[year]",     text: "[a line about this moment]" },
-    { title: "first Disneyland trip", frame: "card-q-redpanda", img: "img/story-4.jpg", date: "[year]",     text: "[a line about this moment]" },
-    { title: "the proposal",          frame: "card-k-leopard",  img: "img/story-5.jpg", date: "[year]",     text: "[a line about this moment]" },
+    { title: "first Disneyland trip", frame: "card-q-redpanda", img: "img/story-4.jpg", date: "[year]",     text: "Our first time in Japan and at DisneySea! Since then, we've clocked Hong Kong and Shanghai, with many more to go!" },
+    { title: "the proposal",          frame: "card-k-leopard",  img: "img/story-5.jpg", date: "26 Oct 2024", text: "Status upgrade on 17 July 2027, with the craziest Smiski-coded proposal!" },
     { title: "pre-wedding shoot",     frame: "card-a-flamingo", img: "img/story-6.jpg", date: "1 Feb 2027", text: "River Wonders, Mandai. [a line about this moment]" }
   ]
 };
@@ -1090,7 +1091,6 @@ const PAL = { blush:["#f2b6c4","#d9768f"], peach:["#f5c29a","#d98a4f"], butter:[
           <span class="fc-back">
             ${art("card-back","fc-art")}
             <span class="fc-safe">
-              <span class="fc-btitle">${esc(card.title)}</span>
               <span class="fc-date">${esc(card.date)}</span>
               <span class="fc-text">${esc(card.text)}</span>
               <span class="fc-again" aria-hidden="true">↻ tap to flip back</span>
