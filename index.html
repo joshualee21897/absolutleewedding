@@ -559,7 +559,7 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
         <span class="tlc r" style="--y:65%;--x:45.5%"></span><img class="tli r wide" src="img/icon-cutlery.png" alt="" style="--y:65%;--x:45.5%;--r:1.29">
         <p class="tlp r wide" style="--y:65%;--x:45.5%;--r:1.29"><time>Dinner</time><span>Food, drinks, games &amp; lots of fun!</span></p>
         <span class="tlc l" style="--y:82%;--x:28%"></span><img class="tli l" src="img/icon-moon.png" alt="" style="--y:82%;--x:28%;--r:.99">
-        <p class="tlp l" style="--y:82%;--x:28%;--r:.99"><time>10:45 pm</time><span>End of evening ♡</span></p>
+        <p class="tlp l" style="--y:82%;--x:28%;--r:.99"><time>10:30 pm</time><span>End of evening ♡</span></p>
       </div>
     </section>
     <div class="divider" aria-hidden="true"><svg viewBox="14 26 72 62" aria-hidden="true"><use href="#heartP" fill="#f2b6c4" stroke="#3e5a44" stroke-width="5"/></svg></div>
@@ -594,7 +594,7 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
             <h3>By MRT and shuttle</h3>
             <p>Take the MRT to <b>Khatib (NS14)</b>, then hop on the <b>Mandai Khatib Bus (M2)</b> at Exit A (S$2.50). Buses that go straight to the resort run hourly, and the last one leaves Khatib at <b>6:30pm</b>, so plan to arrive early. Public buses <b>138</b> (from Ang Mo Kio or Springleaf MRT) and <b>927</b> (from Choa Chu Kang MRT) stop at the Mandai Transport Hub.</p>
             <h3>Going home</h3>
-            <p>The evening ends at 10:45pm. The last M2 bus back to Khatib MRT leaves Mandai Wildlife EAST, a short walk from the resort, at <b>12:00am</b>. Grab and taxis can pick you up at the resort.</p>
+            <p>The evening ends at 10:30pm. The last M2 bus back to Khatib MRT leaves Mandai Wildlife EAST, a short walk from the resort, at <b>12:00am</b>. Grab and taxis can pick you up at the resort.</p>
             <p class="fine">Bus timings are from Mandai's website and may change. We'll re-check them closer to the day.</p>
           </div>
         </details>
@@ -766,13 +766,13 @@ const CONFIG = {
   kids: "Yes, little ones are welcome! Just let us know in the RSVP so we can plan for them.",
   contactPerson: "Joshua or Rochelle",                     // who guests should message
   contactNumber: "",                                       // optional, e.g. "+65 9123 4567"
-  photos: "Snap away and share the love! We'll share our wedding hashtag closer to the day.",
-  hashtag: "",                                             // e.g. "#AbsoLEEwed" (shown after the photos line)
-  parkingNote: "",
+  photos: "Snap away and share the love!",
+  hashtag: "#absolutleeido",                               // shown after the photos line
+  parkingNote: "If you require a parking coupon, please pick it up at the reception table when you arrive.",
   venueRoom: "Meranti Ballroom",                           // shown in bold in "The venue"
   // "Want to make a night of it?": who to contact. Add a WhatsApp number (e.g. "6591234567") and the name becomes a chat link.
   stay: {
-    resort:   { name: "Joshua",   whatsapp: "" },
+    resort:   { name: "Joshua/Rochelle", whatsapp: "" },
     glamping: { name: "Rochelle", whatsapp: "" }
   },                                         // e.g. "Let us know at the reception and we'll validate your parking."
   start: "2027-07-17T18:00:00+08:00",                      // used by the countdown
@@ -797,8 +797,8 @@ document.getElementById("faq-dress").textContent = CONFIG.dressCode;
 document.querySelectorAll(".dress-fig").forEach(f=>f.addEventListener("click",()=>{ f.classList.remove("bounce"); void f.offsetWidth; f.classList.add("bounce"); setTimeout(()=>f.classList.remove("bounce"),300); }));
 document.getElementById("faq-rsvp").textContent = "Please RSVP by " + CONFIG.rsvpBy + " using the form below.";
 document.getElementById("faq-kids").textContent = CONFIG.kids;
-document.getElementById("faq-contact").textContent = "Message " + contactLine + ", or any of our bridal team.";
-document.getElementById("faq-photos").textContent = CONFIG.photos + (CONFIG.hashtag ? " Tag them " + CONFIG.hashtag + "." : "");
+document.getElementById("faq-contact").textContent = "Message " + contactLine + ".";
+document.getElementById("faq-photos").textContent = CONFIG.photos + (CONFIG.hashtag ? " Our wedding hashtag is " + CONFIG.hashtag + ", and feel free to tag us, we would love to repost them!" : "");
 document.getElementById("parking-note").textContent = CONFIG.parkingNote;
 document.getElementById("venue-room").textContent = CONFIG.venueRoom;
 (function(){ const v=document.getElementById("venue-art"); v.addEventListener("load",()=>{ if(v.naturalWidth) v.hidden=false; }); if(v.complete&&v.naturalWidth) v.hidden=false; })();
@@ -807,10 +807,10 @@ document.querySelectorAll(".who").forEach(el=>{ const c=CONFIG.stay[el.dataset.w
   else el.textContent=c.name; });
 document.getElementById("cal-link").href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
   "&text=" + encodeURIComponent("Joshua & Rochelle's Wedding") +
-  "&dates=20270717T100000Z/20270717T144500Z" +
+  "&dates=20270717T100000Z/20270717T143000Z" +
   "&ctz=Asia/Singapore" +
   "&location=" + encodeURIComponent("Mandai Rainforest Resort by Banyan Tree, 60 Mandai Lake Road, Singapore 729979") +
-  "&details=" + encodeURIComponent("Guests arrive 6:00pm, please be seated by 6:30pm. Ceremony 6:45pm, then dinner. Ends 10:45pm.");
+  "&details=" + encodeURIComponent("Guests arrive 6:00pm, please be seated by 6:30pm. Ceremony 6:45pm, then dinner. Ends 10:30pm.");
 
 /* Calendar: July 2027 starts on a Thursday (Mon-first grid) */
 (function(){
