@@ -206,7 +206,7 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 .story-row{display:flex;gap:12px;width:calc(100% + 40px);margin:-16px -20px -18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;
   overscroll-behavior-x:contain;scrollbar-width:none;padding:26px 20px 30px;scroll-padding-inline:20px}
 .story-row::-webkit-scrollbar{display:none}
-.fc-wrap{flex:0 0 calc((100% - 4px) / 2.12);   /* two cards + ~12% of the third, measured to the sheet edge */scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;min-width:0;transition:transform .25s ease}
+.fc-wrap{flex:0 0 calc((100% + 8px) / 1.5);   /* phones: one card + half of the next, measured to the sheet edge */scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;min-width:0;transition:transform .25s ease}
 .story-dots{display:flex;gap:8px;justify-content:center;margin-top:2px}
 .story-dots span{width:7px;height:7px;border-radius:50%;background:var(--sage);transition:background .2s, transform .2s}
 .story-dots span.on{background:var(--ink);transform:scale(1.15)}
@@ -234,14 +234,13 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 /* back: text inside the wavy border (safe area 16% sides, 14% top/bottom), sized from the card width */
 .fc-safe{position:absolute;inset:19% 14% 20%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;text-align:center;color:var(--ink)}
 .fc-btitle{font-family:var(--display);font-style:italic;font-size:clamp(.74rem,8cqw,1.1rem);line-height:1.1}
-.fc-date{font-size:clamp(.54rem,4.6cqw,.7rem);font-weight:500;letter-spacing:.12em;text-transform:uppercase}
-.fc-text{font-size:clamp(.62rem,6.4cqw,.85rem);line-height:1.32;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
-.fc-again{font-size:clamp(.5rem,4.2cqw,.66rem);font-weight:600;color:var(--ink2);margin-top:.5cqw}
-@media (max-width:370px){ .fc-safe{inset:17% 12% 17%} .fc-again{display:none} }   /* tiny cards: room for longer stories */
+.fc-date{font-size:clamp(.54rem,4.6cqw,.82rem);font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.fc-text{font-size:clamp(.62rem,6.4cqw,1rem);line-height:1.32;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
+.fc-again{font-size:clamp(.5rem,4.2cqw,.78rem);font-weight:600;color:var(--ink2);margin-top:.5cqw}
 .fc-cap{margin-top:8px;font-family:var(--display);font-style:italic;font-size:1rem;line-height:1.2;text-align:center}
 @media (min-width:900px){
   .story-row{gap:16px}
-  .fc-wrap{flex-basis:calc((100% - 48px) / 4)}
+  .fc-wrap{flex-basis:calc((100% - 32px) / 3)}
   .fc-wrap:hover,.fc-wrap:focus-within{transform:translateY(-4px)}
   .story-arrow{display:flex;align-items:center;justify-content:center;position:absolute;top:calc(50% - 26px);z-index:4;width:40px;height:40px;border-radius:50%;
     border:1.5px solid var(--ink);background:rgba(251,247,239,.92);color:var(--ink);font:400 1.6rem/1 var(--display);cursor:pointer;box-shadow:0 4px 12px rgba(60,50,30,.12)}
@@ -784,7 +783,7 @@ const CONFIG = {
     { title: "first few dates",       frame: "card-j-giraffe",  img: "img/story-1.jpg", date: "[year]",     text: "[a line about this moment]" },
     { title: "officially dating",     frame: "card-q-redpanda", img: "img/story-2.jpg", date: "[year]",     text: "[a line about this moment]" },
     { title: "first overseas trip",   frame: "card-j-giraffe",  img: "img/story-3.jpg", date: "[year]",     text: "[a line about this moment]" },
-    { title: "first Disneyland trip", frame: "card-q-redpanda", img: "img/story-4.jpg", date: "[year]",     text: "Our first time in Japan and at DisneySea! Since then, we've clocked Hong Kong and Shanghai, with many more to go!" },
+    { title: "first Disneyland trip", frame: "card-q-redpanda", img: "img/story-4.jpg", date: "Feb 2025",     text: "Our first time in Japan and at DisneySea! Since then, we've clocked Hong Kong and Shanghai, with many more to go!" },
     { title: "the proposal",          frame: "card-k-leopard",  img: "img/story-5.jpg", date: "26 Oct 2024", text: "Status upgrade on 17 July 2027, with the craziest Smiski-coded proposal!" },
     { title: "pre-wedding shoot",     frame: "card-a-flamingo", img: "img/story-6.jpg", date: "1 Feb 2027", text: "River Wonders, Mandai. [a line about this moment]" }
   ]
