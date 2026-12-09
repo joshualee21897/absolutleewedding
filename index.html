@@ -441,7 +441,6 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
     </div>
     <div id="msg-win" hidden>
       <span class="big">found her! ♡</span>
-      <p class="help-line" style="margin-top:6px">see you on 17 July 2027</p>
     </div>
   </div>
   <div class="maze-wrap">
@@ -450,7 +449,7 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
       <g id="walls"></g>
       <g id="win-heart" hidden></g>
       <image id="bride-img" href="img/bride.png" width="36" height="50"/>
-      <g id="groom-g" style="cursor:grab"><circle id="groom-halo" r="21" fill="#f2b6c4" opacity=".4"/><image href="img/groom.png" x="-16" y="-26" width="32" height="50"/></g>
+      <g id="groom-g" style="cursor:grab"><image href="img/groom.png" x="-16" y="-26" width="32" height="50"/></g>
     </svg>
     <div class="burst" id="burst"></div>
   </div>
@@ -512,8 +511,8 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
         <img class="hearts-knot" src="img/heart-knot.png" alt="" aria-hidden="true">
       </div>
       <div class="story-copy">
-        <p class="copy">Here's a plot twist: we grew up in the <b>same children's church</b>. Our families knew each other. Rochelle even played with Joshua's younger sisters! And yet… neither of us remembers ever seeing the other. Not once. 🤷</p>
-        <p class="copy">Maybe the <span class="red-string">red string</span> was just waiting for the right timing. Years later, it finally tugged us together, and now we'd love you with us in the rainforest for the next chapter. ❤️</p>
+        <p class="copy">Here's a plot twist: we grew up in the <b>same children's church</b>. Our families knew each other. Rochelle even played with Joshua's younger sisters! And yet… neither of us remembers ever seeing the other. Not once 🤷</p>
+        <p class="copy">Maybe the <span class="red-string">red string</span> was just waiting for the right timing. Years later, it finally tugged us together, and now we'd love you with us in the rainforest for the next chapter ❤️</p>
       </div>
       <div class="story-scroller">
         <button class="story-arrow prev" id="story-prev" type="button" aria-label="Previous cards" hidden>‹</button>
@@ -769,6 +768,7 @@ const CONFIG = {
   photos: "Snap away and share the love!",
   hashtag: "#absolutleeido",                               // shown after the photos line
   parkingNote: "If you require a parking coupon, please pick it up at the reception table when you arrive.",
+  calendarInvite: "https://calendar.app.google/tb4aDQiRi4DRzxob7",   // the "Add to calendar" button opens this Google Calendar invite
   venueRoom: "Meranti Ballroom",                           // shown in bold in "The venue"
   // "Want to make a night of it?": who to contact. Add a WhatsApp number (e.g. "6591234567") and the name becomes a chat link.
   stay: {
@@ -805,12 +805,7 @@ document.getElementById("venue-room").textContent = CONFIG.venueRoom;
 document.querySelectorAll(".who").forEach(el=>{ const c=CONFIG.stay[el.dataset.who]; if(!c) return;
   if(c.whatsapp){ const a=document.createElement("a"); a.href="https://wa.me/"+c.whatsapp.replace(/\D/g,""); a.target="_blank"; a.rel="noopener"; a.textContent=c.name; el.appendChild(a); }
   else el.textContent=c.name; });
-document.getElementById("cal-link").href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-  "&text=" + encodeURIComponent("Joshua & Rochelle's Wedding") +
-  "&dates=20270717T100000Z/20270717T143000Z" +
-  "&ctz=Asia/Singapore" +
-  "&location=" + encodeURIComponent("Mandai Rainforest Resort by Banyan Tree, 60 Mandai Lake Road, Singapore 729979") +
-  "&details=" + encodeURIComponent("Guests arrive 6:00pm, please be seated by 6:30pm. Ceremony 6:45pm, then dinner. Ends 10:30pm.");
+document.getElementById("cal-link").href = CONFIG.calendarInvite;
 
 /* Calendar: July 2027 starts on a Thursday (Mon-first grid) */
 (function(){
@@ -893,7 +888,7 @@ document.getElementById("cal-link").href = "https://calendar.google.com/calendar
 
   function win(){
     if(done) return; done=true; dragging=false;
-    pos={x:goal.x-16,y:goal.y+2}; draw(); bride.setAttribute("x",goal.x-2); document.getElementById("groom-halo").setAttribute("opacity","0");
+    pos={x:goal.x-16,y:goal.y+2}; draw(); bride.setAttribute("x",goal.x-2); 
     // big soft-pink heart pops in around the couple (heart path is 72x60 units, centred at 50,57)
     const hs=1.8, hx=goal.x+1, hy=goal.y-10, wh=document.getElementById("win-heart");
     wh.setAttribute("transform",`translate(${hx-50*hs} ${hy-57*hs}) scale(${hs})`);
