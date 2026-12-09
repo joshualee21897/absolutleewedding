@@ -615,7 +615,7 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
             <h3>When do I need to RSVP by?</h3>
             <p id="faq-rsvp"></p>
             <h3>Can I bring a plus one?</h3>
-            <p>Only if your invite includes one. Not sure? Just ask us, we won't mind!</p>
+            <p>While we would love to celebrate with everyone, our venue and guest list are limited. We kindly request that only the guests listed on the invitation join us on our special day. Thank you for your understanding and support.</p>
             <h3>Are children invited?</h3>
             <p id="faq-kids"></p>
             <h3>Who do I contact with questions?</h3>
@@ -795,7 +795,7 @@ document.getElementById("rsvp-by").innerHTML = "Kindly RSVP by <b></b>"; documen
 document.getElementById("faq-dress").textContent = CONFIG.dressCode;
 // dress code characters do a little bounce when tapped (hover does it on computers)
 document.querySelectorAll(".dress-fig").forEach(f=>f.addEventListener("click",()=>{ f.classList.remove("bounce"); void f.offsetWidth; f.classList.add("bounce"); setTimeout(()=>f.classList.remove("bounce"),300); }));
-document.getElementById("faq-rsvp").textContent = "Please RSVP by " + CONFIG.rsvpBy + " using the form below.";
+document.getElementById("faq-rsvp").textContent = "We would love to celebrate with you! Please confirm your attendance by " + CONFIG.rsvpBy + " so we can finalise our seating and catering arrangements. Thank you for helping us make our day run smoothly.";
 document.getElementById("faq-kids").textContent = CONFIG.kids;
 document.getElementById("faq-contact").textContent = "Message " + contactLine + ".";
 document.getElementById("faq-photos").textContent = CONFIG.photos + (CONFIG.hashtag ? " Our wedding hashtag is " + CONFIG.hashtag + ", and feel free to tag us, we would love to repost them!" : "");
