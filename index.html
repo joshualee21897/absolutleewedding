@@ -325,13 +325,12 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 .venue-sec > .h{z-index:3}                 /* the ribbon sits in front: the vine hangs from behind it */
 .venue-sec > .venue-box{position:relative;z-index:1}
 .venue-sec.monkey-on .swing-clip{display:block}
-.venue-sec.monkey-on .venue-box{margin-top:150px}      /* a little stage under the ribbon where the monkey hangs out afterwards */
-@media (min-width:900px){ .venue-sec.monkey-on .venue-box{margin-top:190px} }
 .swing.playable .swing-monkey{pointer-events:auto;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .swing.playable.dragging .swing-monkey{cursor:grabbing}
-.monkey-hint{position:absolute;left:0;right:0;top:-30px;font-size:.82rem;line-height:1.3;color:var(--ink2);text-shadow:var(--glow);opacity:0;transition:opacity .6s;pointer-events:none}
+.monkey-hint{display:none;font-size:.82rem;line-height:1.3;color:var(--ink2);text-shadow:var(--glow);opacity:0;transition:opacity .6s;pointer-events:none}
+.venue-sec.monkey-on .monkey-hint{display:block}
 .monkey-hint.show{opacity:1}
-.monkey-hint[hidden]{display:none}
+
 .swing{position:absolute;left:50%;top:var(--py,40px);width:0;opacity:0;height:var(--R,300px);transform-origin:0 0;will-change:transform}
 .swing-vine{position:absolute;left:-2px;top:0;width:4px;height:calc(100% + 4px);border-radius:2px;background:linear-gradient(90deg,#7d8f4f,#a8b56f 30%,#a8b56f 70%,#7d8f4f)}
 .swing-monkey{position:absolute;top:100%;left:0;height:var(--mh,210px);width:auto;max-width:none;transform:translateX(-63.4%);pointer-events:none;-webkit-user-drag:none}
@@ -608,7 +607,6 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
       <!-- a monkey swings across the screen on a long vine; the venue details appear behind it as it passes -->
       <div class="swing-clip" aria-hidden="true"><div class="swing" id="swing"><span class="swing-vine"></span><picture><source srcset="img/monkey-swing.webp" type="image/webp"><img class="swing-monkey" src="img/monkey-swing.png" alt="" width="250" height="600"></picture></div></div>
       <div class="venue-box">
-      <p class="monkey-hint" id="monkey-hint" hidden>psst… tap the monkey, or drag him for a swing 🐒</p>
       <img class="venue-art" id="venue-art" src="img/icon-resort.png" alt="" hidden>
       <p class="venue">Mandai Rainforest Resort<br>by Banyan Tree</p>
       <p class="copy">60 Mandai Lake Road, Singapore 729979</p>
@@ -620,6 +618,7 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
       <div class="btns">
         <a class="btn solid" href="https://www.google.com/maps/search/?api=1&amp;query=Mandai+Rainforest+Resort+by+Banyan+Tree+60+Mandai+Lake+Road" target="_blank" rel="noopener">Open in Google Maps</a>
       </div>
+      <p class="monkey-hint" id="monkey-hint" aria-hidden="true">psst… the monkey's in the way? tap him, or drag him for a swing 🐒</p>
       </div>
     </section>
     <div class="divider" aria-hidden="true"><svg viewBox="14 26 72 62" aria-hidden="true"><use href="#heartP" fill="#f2b6c4" stroke="#3e5a44" stroke-width="5"/></svg></div>
@@ -1057,7 +1056,8 @@ const PAL = { blush:["#f2b6c4","#d9768f"], peach:["#f5c29a","#d98a4f"], butter:[
     mhBig=innerWidth<600 ? 270 : 340;
     Rlong=Math.max(60, (br.top-cr.top+br.height*.42) - py - mhBig*.72);   // the big swing passes through the middle of the details
     tmax=Math.min(80, Math.asin(Math.min(.97,(W/2+mhBig*.45)/(Rlong+mhBig*.72)))/D + 8)*D;
-    mhRest=Math.max(140, Math.min(mhBig, (br.top-cr.top-34) - (py+Rrest)));  // fits in the stage above the details (leaving room for the hint)
+    mhRest=innerWidth<600 ? 230 : 290;                  // afterwards he hangs right over the details, so guests have to move him to read them
+    Rrest=Math.max(8, (br.top-cr.top) + (innerWidth<600 ? 85 : 95) - py - mhRest*.75);
     sw.style.setProperty("--py",py+"px");
     if(phase==="free"){ R=Rrest; mh=mhRest; }
   }
@@ -1092,7 +1092,7 @@ const PAL = { blush:["#f2b6c4","#d9768f"], peach:["#f5c29a","#d98a4f"], butter:[
     const dt=Math.min(.033,(now-last)/1000||.016); last=now;
     if(phase==="back"){
       const k=Math.min(1,dt*1.5); R+=(Rrest-R)*k; mh+=(mhRest-mh)*k;
-      if(Math.abs(R-Rrest)<1.5){ R=Rrest; mh=mhRest; phase="free"; sw.classList.add("playable"); hint.hidden=false; requestAnimationFrame(()=>hint.classList.add("show")); }
+      if(Math.abs(R-Rrest)<1.5){ R=Rrest; mh=mhRest; phase="free"; sw.classList.add("playable"); hint.classList.add("show"); }
     }
     if(!drag){
       const L=R+st+mh*.7;
@@ -1111,7 +1111,7 @@ const PAL = { blush:["#f2b6c4","#d9768f"], peach:["#f5c29a","#d98a4f"], butter:[
 
   // 3) playing with him
   const local=e=>{ const cr=clip.getBoundingClientRect(); return {x:e.clientX-cr.left, y:e.clientY-cr.top}; };
-  function firstPlay(){ if(played) return; played=true; hint.classList.remove("show"); setTimeout(()=>hint.hidden=true,700); }
+  function firstPlay(){ if(played) return; played=true; hint.classList.remove("show"); }
   img.addEventListener("pointerdown",e=>{
     if(phase!=="free") return;
     e.preventDefault(); img.setPointerCapture(e.pointerId);
