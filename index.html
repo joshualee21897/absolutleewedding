@@ -111,9 +111,13 @@ main{position:relative;z-index:1;margin:0 auto;padding:0 0 max(96px,26vh);displa
 main > .hero{width:100%}
 main > .footer{width:calc(100% - 32px);max-width:560px;margin:0 auto}
 .footer[hidden]{display:none}
-.sheet{width:calc(100% - 24px);max-width:760px;margin:0 auto;padding:48px 20px 56px;
-  background:rgba(251,247,239,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  border:1px solid rgba(62,90,68,.10);border-radius:28px;box-shadow:0 20px 60px rgba(60,70,40,.12)}
+.sheet{width:calc(100% - 24px);max-width:760px;margin:0 auto;padding:24px 20px 40px}   /* seamless: sections sit straight on the painting */
+/* a soft cream haze behind the content column (no edges) so text stays readable over the painted flowers */
+.sheet,main > .footer{position:relative;z-index:0}
+.sheet::before,main > .footer::before{content:"";position:absolute;z-index:-1;inset:-60px max(-12vw,-140px);pointer-events:none;
+  background:linear-gradient(90deg,rgba(251,247,239,0),rgba(251,247,239,.62) 20%,rgba(251,247,239,.62) 80%,rgba(251,247,239,0));
+  -webkit-mask-image:linear-gradient(transparent,#000 200px,#000 calc(100% - 200px),transparent);mask-image:linear-gradient(transparent,#000 200px,#000 calc(100% - 200px),transparent)}
+@media (max-width:899px){ .sheet::before,main > .footer::before{inset:-60px -12px;background:linear-gradient(90deg,rgba(251,247,239,.25),rgba(251,247,239,.5) 30%,rgba(251,247,239,.5) 70%,rgba(251,247,239,.25))} }
 .sheet > section{max-width:560px;margin:0 auto}
 /* section divider: thin moss line with a tiny heart */
 .divider{display:flex;align-items:center;gap:10px;width:min(220px,60%);margin:36px auto}
@@ -334,7 +338,7 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 .faq summary{list-style:none;cursor:pointer;min-height:48px;padding:14px 18px;font-family:var(--display);font-style:italic;font-size:1.35rem;line-height:1.25;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .faq summary::-webkit-details-marker{display:none}
 .faq .fq{display:flex;align-items:center;gap:12px}
-.faq .fq svg{flex:none;width:32px;height:32px;fill:none;stroke:#3e5a44;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.faq .fq img{flex:none;width:40px;height:34px;object-fit:contain}
 .faq summary::after{content:"+";font-family:var(--sans);font-style:normal;font-size:1.4rem;color:var(--ink);transition:transform .2s}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq summary:focus-visible{outline-offset:-4px;border-radius:20px}
@@ -359,6 +363,24 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 .rsvp-by{text-align:center;font-family:var(--display);font-style:italic;font-size:1.35rem;line-height:1.3}
 .rsvp-by b{font-weight:400;white-space:nowrap;background:linear-gradient(transparent 62%, rgba(242,182,196,.55) 62%)}
 .rsvp-box[hidden]{display:none}
+/* the RSVP card: cream paper so the form reads clearly over the flowers */
+.rsvp-box{background:rgba(251,247,239,.95);border:1px solid rgba(62,90,68,.12);border-radius:22px;padding:24px 18px;box-shadow:0 18px 50px rgba(60,70,40,.16)}
+.rise{animation:card-rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes card-rise{from{opacity:0;transform:translateY(60px) scale(.92)}to{opacity:1;transform:none}}
+/* the envelope */
+.invite{border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 8px 4px;color:var(--ink);font:inherit;-webkit-tap-highlight-color:transparent}
+.invite[hidden]{display:none}
+.invite img{display:block;width:min(250px,66vw);height:auto;filter:drop-shadow(0 12px 18px rgba(60,70,40,.18));animation:env-wiggle 3.4s ease-in-out 1s infinite;transform-origin:50% 80%}
+@keyframes env-wiggle{0%,78%,100%{transform:none}82%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}90%{transform:rotate(-2deg)}94%{transform:rotate(1deg)}}
+.invite:hover img{animation-play-state:paused;transform:translateY(-4px) rotate(-1deg)}
+.invite-t{margin-top:10px;font-family:var(--display);font-style:italic;font-size:1.7rem;line-height:1.2;text-shadow:var(--glow)}
+.invite-s{font-size:.92rem;text-shadow:var(--glow)}
+.invite.opening img{animation:env-open .6s ease-in forwards}
+@keyframes env-open{0%{transform:none}35%{transform:scale(1.07) rotate(-3deg)}100%{transform:translateY(40px) scale(.8);opacity:0}}
+.invite.opening .invite-t,.invite.opening .invite-s{transition:opacity .3s;opacity:0}
+/* after sending: the card folds into a paper plane that flies off */
+.plane{position:fixed;z-index:50;width:72px;height:auto;left:0;top:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){ .invite img{animation:none} .rise{animation:none} }
 form{width:100%;display:flex;flex-direction:column;gap:16px;text-align:left}
 label{font-family:var(--sans);font-size:.95rem;font-weight:600;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
 input,select,textarea{width:100%;font:400 16px/1.4 var(--sans);color:var(--ink);background:rgba(255,255,255,.7);border:1.5px solid var(--ink);border-radius:12px;padding:11px 12px}
@@ -396,7 +418,8 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
 #plus-names:empty{display:none}
 .thanks{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 18px;background:rgba(255,255,255,.7);border:1px solid rgba(62,90,68,.14);border-radius:20px}
 .thanks[hidden]{display:none}
-.thanks h3{font-family:var(--display);font-style:italic;font-size:1.8rem;line-height:1.15}
+.thanks{background:rgba(251,247,239,.95)}
+.thanks h3{font-family:var(--display);font-style:italic;font-size:1.6rem;line-height:1.2}
 .thanks .couple{display:flex;align-items:flex-end}
 .thanks .couple img{height:90px;width:auto}
 
@@ -587,7 +610,7 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
       <div class="faq">
 
         <details>
-          <summary><span class="fq"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 21v-4.5l3-1.2 3.2-4.6A3 3 0 0 1 12.7 9.4h7.1a3 3 0 0 1 2.3 1.1l3.7 4.6 2.4.7A1.6 1.6 0 0 1 29.4 17.4V21z" fill="#cfe0c3"/><path d="M11 15.3l2.2-3.6h4.3v3.6zM19.5 15.3v-3.6h1.4l2.8 3.6z" fill="#fff"/><circle cx="9.5" cy="21.5" r="2.8" fill="#fff"/><circle cx="23.5" cy="21.5" r="2.8" fill="#fff"/><path d="M4 21h2.7M12.3 21h8.4M26.3 21h3.1"/></svg>Getting there</span></summary>
+          <summary><span class="fq"><img src="img/faq-car.png" alt="">Getting there</span></summary>
           <div class="ans">
             <h3>By car</h3>
             <p>Park at the Resort Carpark. Parking is paid: S$5 for the first hour (includes a 20-minute grace period), then S$2.50 for every hour after that. <span id="parking-note"></span></p>
@@ -602,7 +625,7 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
         </details>
 
         <details>
-          <summary><span class="fq"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8v18M28 18v8M4 22h24" /><path d="M4 16h24v6H4z" fill="#cfe0c3"/><rect x="6.5" y="11.5" width="8" height="4.5" rx="2.2" fill="#fff"/><path d="M15 16v-2.5a2 2 0 0 1 2-2h7.5a3.5 3.5 0 0 1 3.5 3.5v1" fill="#f4c9d3"/></svg>Want to make a night of it?</span></summary>
+          <summary><span class="fq"><img src="img/faq-bed.png" alt="">Want to make a night of it?</span></summary>
           <div class="ans">
             <p>Why not stay over and turn the celebration into a staycation? 🌿</p>
             <h3>Mandai Rainforest Resort by Banyan Tree</h3>
@@ -613,7 +636,7 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
         </details>
 
         <details>
-          <summary><span class="fq"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3.5" y="8" width="25" height="17" rx="2" fill="#fff8f0"/><path d="M3.8 9l12.2 9 12.2-9"/><rect x="20.5" y="10.8" width="5.5" height="5.5" rx=".6" fill="#fff" stroke-dasharray="1.2 1"/><path d="M23.25 15.1c-1.6-1-2.2-1.8-2.2-2.6 0-.6.5-1 1-1 .5 0 .9.3 1.2.8.3-.5.7-.8 1.2-.8.5 0 1 .4 1 1 0 .8-.6 1.6-2.2 2.6z" fill="#e88aa0" stroke="#e88aa0" stroke-width=".6"/></svg>RSVP details</span></summary>
+          <summary><span class="fq"><img src="img/faq-envelope.png" alt="">RSVP details</span></summary>
           <div class="ans">
             <h3>When do I need to RSVP by?</h3>
             <p id="faq-rsvp"></p>
@@ -629,7 +652,7 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
         </details>
 
         <details>
-          <summary><span class="fq"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11.5 5L4 9l2.6 6 3.4-1.4V27h12V13.6l3.4 1.4L28 9l-7.5-4c-.6 1.8-2.4 3-4.5 3s-3.9-1.2-4.5-3z" fill="#cfe0c3"/><path d="M11.5 5l4.5 5 4.5-5M16 10v17"/><circle cx="16" cy="14.5" r=".6" fill="#3e5a44"/><circle cx="16" cy="19" r=".6" fill="#3e5a44"/></svg>What should I wear?</span></summary>
+          <summary><span class="fq"><img src="img/faq-shirt.png" alt="">What should I wear?</span></summary>
           <div class="ans">
             <p id="faq-dress"></p>
             <div class="dress-grid">
@@ -649,8 +672,14 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
 
     <section id="rsvp">
       <h2 class="h">RSVP Here</h2>
-      <div class="rsvp-box" id="rsvp-panel">
       <p class="rsvp-by" id="rsvp-by"></p>
+      <!-- the invitation: tap the envelope and the RSVP card rises out of it -->
+      <button class="invite" id="invite" type="button" aria-controls="rsvp-panel" aria-expanded="false">
+        <picture><source srcset="img/invite-envelope.webp" type="image/webp"><img src="img/invite-envelope.png" alt="" width="640" height="416"></picture>
+        <span class="invite-t">You're invited!</span>
+        <span class="invite-s">Tap the envelope to open your RSVP</span>
+      </button>
+      <div class="rsvp-box" id="rsvp-panel" hidden>
       <form id="form" novalidate>
         <!-- honeypot: invisible to people, bots fill it in -->
         <div class="hp" aria-hidden="true"><label for="f-web">Website<input id="f-web" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -1226,6 +1255,25 @@ tick(); setInterval(tick, 1000);
   });
 })();
 
+/* RSVP invitation: tap the envelope, the RSVP card rises out of it */
+(function(){
+  const inv=document.getElementById("invite"), panel=document.getElementById("rsvp-panel");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  inv.addEventListener("click",()=>{
+    if(inv.classList.contains("opening")) return;
+    inv.setAttribute("aria-expanded","true");
+    const open=()=>{
+      inv.hidden=true; panel.hidden=false;
+      if(!reduce) panel.classList.add("rise");
+      document.getElementById("f-name").focus({preventScroll:true});
+      const y=panel.getBoundingClientRect().top+scrollY-90;
+      if(y<scrollY || panel.getBoundingClientRect().top>innerHeight*.5) scrollTo({top:y,behavior:reduce?"auto":"smooth"});
+    };
+    if(reduce) return open();
+    inv.classList.add("opening"); setTimeout(open,560);
+  });
+})();
+
 /* RSVP form */
 (function(){
   const f = document.getElementById("form"), $ = id=>document.getElementById(id);
@@ -1334,15 +1382,33 @@ tick(); setInterval(tick, 1000);
   }
 
   function showThanks(d){
-    f.hidden=true; $("rsvp-panel").hidden=true;
     $("thanks-title").textContent="Thank you, "+d.name+"! We've got your RSVP ♡";
     $("thanks-extra").textContent = d.attending==="Yes"
       ? "We can't wait to see you in the rainforest on Saturday, 17 July 2027."
       : "We'll miss you, and we'll raise a glass to you on the night.";
     $("thanks-contact").textContent="Need to change something? Just message us: "+contactLine+".";
-    $("footer").hidden=true;   // the thank-you card already says it, so the sign-off would repeat
-    const t=$("thanks"); t.hidden=false; t.focus({preventScroll:true});
-    t.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"center"});
+    const panel=$("rsvp-panel"), t=$("thanks");
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finish=()=>{
+      panel.hidden=true;
+      $("footer").hidden=true;   // the thank-you card already says it, so the sign-off would repeat
+      t.hidden=false; if(!reduce) t.classList.add("rise");
+      t.focus({preventScroll:true}); t.scrollIntoView({behavior:"auto", block:"center"});
+    };
+    if(reduce || panel.hidden || !panel.animate) return finish();
+    // the card folds down into the send button, then a paper plane flies off from there
+    const b=send.getBoundingClientRect(), pr=panel.getBoundingClientRect();
+    const cx=b.left+b.width/2, cy=b.top+b.height/2;
+    panel.style.transformOrigin=(cx-pr.left)+"px "+(cy-pr.top)+"px";
+    panel.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.15) rotate(-6deg)"}],{duration:450,easing:"ease-in",fill:"forwards"});
+    const plane=document.createElement("div"); plane.className="plane"; plane.setAttribute("aria-hidden","true");
+    plane.innerHTML='<svg viewBox="0 0 64 40" width="72"><path d="M3 15 L61 3 L27 23 Z" fill="#fbf7ef" stroke="#3e5a44" stroke-width="1.8" stroke-linejoin="round"/><path d="M27 23 L61 3 L36 36 Z" fill="#dfe9d2" stroke="#3e5a44" stroke-width="1.8" stroke-linejoin="round"/><path d="M27 23 L30 32 L36 36" fill="#f2b6c4" stroke="#3e5a44" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(plane);
+    const at=(x,y,r,sc,o)=>({transform:`translate(${cx-36+x}px,${cy-22+y}px) rotate(${r}deg) scale(${sc})`,opacity:o});
+    plane.animate([
+      at(0,0,0,.3,0), at(0,-10,-8,1,1), at(-50,-70,-35,1,1), at(-10,-150,-10,1,1),
+      at(innerWidth*.35,-innerHeight*.45,-18,.85,1), at(innerWidth,-innerHeight,-22,.6,0)
+    ],{duration:1700,delay:250,easing:"ease-in-out",fill:"forwards"}).onfinish=()=>{ plane.remove(); finish(); };
   }
   function showFailure(msg){
     err.textContent=msg; fallback.hidden=false;
