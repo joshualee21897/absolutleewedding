@@ -321,22 +321,17 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 .venue-art[hidden]{display:none}
 .venue{font-family:var(--display);font-style:italic;font-size:1.6rem;line-height:1.2}
 /* the swinging monkey: a pendulum hung from above the section; JS sets the vine length and angle */
-.swing-clip{position:absolute;left:calc(50% - 50vw);width:100vw;top:-220px;bottom:0;overflow:hidden;pointer-events:none;z-index:4;display:none}
+.swing-clip{position:absolute;left:calc(50% - 50vw);width:100vw;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:2;display:none}
+.venue-sec > .h{z-index:3}                 /* the ribbon sits in front: the vine hangs from behind it */
+.venue-sec > .venue-box{position:relative;z-index:1}
 .venue-sec.await .swing-clip{display:block}
-.swing{position:absolute;left:50%;top:0;width:0;height:var(--R,300px);transform-origin:0 0;will-change:transform}
+.swing{position:absolute;left:50%;top:var(--py,40px);width:0;opacity:0;height:var(--R,300px);transform-origin:0 0;will-change:transform}
 .swing-vine{position:absolute;left:-2px;top:0;width:4px;height:calc(100% + 4px);border-radius:2px;background:linear-gradient(90deg,#7d8f4f,#a8b56f 30%,#a8b56f 70%,#7d8f4f)}
 .swing-monkey{position:absolute;top:100%;left:0;height:var(--mh,210px);width:auto;max-width:none;transform:translateX(-63.4%)}
 /* until the monkey has passed, the details are hidden; they appear just behind him (soft edge) */
 .venue-sec.await .venue-box{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--mx,-90px) - 80px),transparent var(--mx,-90px));mask-image:linear-gradient(90deg,#000 calc(var(--mx,-90px) - 80px),transparent var(--mx,-90px))}
-.venue-sec.go .vpin{animation:pinDrop .7s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes pinDrop{0%{transform:translateY(-24px);opacity:0}100%{transform:none;opacity:1}}
-.vmap{display:block;width:min(400px,100%);margin:4px auto 0;border-radius:18px;box-shadow:0 10px 28px rgba(60,70,40,.14)}
-.vmap svg{display:block;width:100%;height:auto}
-.vmap .mt{font:500 8.5px var(--sans);fill:#3e5a44}
-.vmap .mt.b{font-weight:700;font-size:9.5px}
-.vmap .mt.w{fill:#4f7590;font-style:italic}
-.vmap .mt.s{font-size:7px;fill:#7a8a78}
-.vpin{transform-box:fill-box;transform-origin:50% 100%}
+.vmap{display:block;width:min(460px,100%);margin:4px auto 0;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(60,70,40,.14)}
+.vmap img{display:block;width:100%;height:auto}
 .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 22px;font:600 .95rem var(--sans);text-decoration:none;cursor:pointer;
   color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:999px;transition:background .15s, color .15s}
@@ -392,7 +387,8 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 @keyframes env-open{0%{transform:none}35%{transform:scale(1.07) rotate(-3deg)}100%{transform:translateY(40px) scale(.8);opacity:0}}
 .invite.opening .invite-t,.invite.opening .invite-s{transition:opacity .3s;opacity:0}
 /* after sending: the card folds into a paper plane that flies off */
-.plane{position:fixed;z-index:50;width:72px;height:auto;left:0;top:0;pointer-events:none}
+.plane{position:fixed;z-index:50;width:120px;height:auto;left:0;top:0;pointer-events:none}
+.plane img{display:block;width:100%;height:auto}
 @media (prefers-reduced-motion: reduce){ .invite img{animation:none} .rise{animation:none} }
 form{width:100%;display:flex;flex-direction:column;gap:16px;text-align:left}
 label{font-family:var(--sans);font-size:.95rem;font-weight:600;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
@@ -609,26 +605,9 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
       <p class="venue">Mandai Rainforest Resort<br>by Banyan Tree</p>
       <p class="copy">60 Mandai Lake Road, Singapore 729979</p>
       <p class="copy">The ceremony and dinner are both held at the <b id="venue-room"></b>.</p>
-      <!-- simple illustrated map (not to scale); tapping it opens Google Maps -->
-      <a class="vmap" href="https://www.google.com/maps/search/?api=1&amp;query=Mandai+Rainforest+Resort+by+Banyan+Tree+60+Mandai+Lake+Road" target="_blank" rel="noopener" aria-label="Map: the resort is on Mandai Lake Road, between Bird Paradise and Singapore Zoo. Opens Google Maps">
-        <svg viewBox="0 0 320 210" aria-hidden="true">
-          <rect x="1" y="1" width="318" height="208" rx="18" fill="#f8f1e3" stroke="rgba(62,90,68,.18)"/>
-          <g fill="#d3e3c6"><ellipse cx="70" cy="40" rx="48" ry="26"/><ellipse cx="150" cy="170" rx="70" ry="26"/><ellipse cx="185" cy="40" rx="44" ry="22"/><ellipse cx="95" cy="185" rx="40" ry="18"/></g>
-          <g fill="#bdd3a9"><ellipse cx="60" cy="48" rx="20" ry="11"/><ellipse cx="170" cy="168" rx="26" ry="12"/><ellipse cx="200" cy="34" rx="18" ry="9"/></g>
-          <path d="M248 1 H301 A18 18 0 0 1 319 19 V191 A18 18 0 0 1 301 209 H262 C248 186 270 168 252 150 C236 134 262 118 246 98 C230 78 250 60 236 40 C226 26 240 10 248 1 Z" fill="#c2dbe8"/>
-          <text x="290" y="120" class="mt w" transform="rotate(90 290 120)" text-anchor="middle">Upper Seletar Reservoir</text>
-          <path d="M44 0 V210" stroke="#e6d6b8" stroke-width="12" fill="none"/><path d="M44 0 V210" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 5" fill="none"/>
-          <path d="M44 140 C90 136 120 104 165 104 S225 92 246 86" stroke="#e6d6b8" stroke-width="12" fill="none" stroke-linecap="round"/>
-          <path d="M44 140 C90 136 120 104 165 104 S225 92 246 86" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 5" fill="none"/>
-          <text x="30" y="70" class="mt" transform="rotate(-90 30 70)" text-anchor="middle">Mandai Rd</text>
-          <text x="122" y="138" class="mt" text-anchor="middle" transform="rotate(-16 122 138)">Mandai Lake Rd</text>
-          <circle cx="70" cy="136" r="5" fill="#f5c29a" stroke="#3e5a44" stroke-width="1.3"/><text x="72" y="158" class="mt" text-anchor="middle">Bird Paradise</text>
-          <circle cx="226" cy="91" r="5" fill="#f5c29a" stroke="#3e5a44" stroke-width="1.3"/><text x="220" y="112" class="mt" text-anchor="middle">Singapore Zoo</text><text x="220" y="123" class="mt" text-anchor="middle">&amp; Night Safari</text>
-          <g class="vpin"><path d="M160 98 C141 82 138 70 146 62 C152 56 159 59 160 65 C161 59 168 56 174 62 C182 70 179 82 160 98 Z" fill="#f2a5b8" stroke="#3e5a44" stroke-width="1.6"/></g>
-          <text x="160" y="50" class="mt b" text-anchor="middle">Mandai Rainforest Resort</text>
-          <text x="66" y="22" class="mt" text-anchor="middle">N ↑</text>
-          <text x="236" y="200" class="mt s" text-anchor="end">not to scale</text>
-        </svg>
+      <!-- illustrated map; tapping it opens Google Maps -->
+      <a class="vmap" href="https://www.google.com/maps/search/?api=1&amp;query=Mandai+Rainforest+Resort+by+Banyan+Tree+60+Mandai+Lake+Road" target="_blank" rel="noopener" aria-label="Map of the resort beside Upper Seletar Reservoir, off Mandai Lake Road. Opens Google Maps">
+        <picture><source srcset="img/venue-map.webp" type="image/webp"><img src="img/venue-map.jpg" alt="" width="1100" height="733" loading="lazy" decoding="async"></picture>
       </a>
       <div class="btns">
         <a class="btn solid" href="https://www.google.com/maps/search/?api=1&amp;query=Mandai+Rainforest+Resort+by+Banyan+Tree+60+Mandai+Lake+Road" target="_blank" rel="noopener">Open in Google Maps</a>
@@ -1054,17 +1033,18 @@ const PAL = { blush:["#f2b6c4","#d9768f"], peach:["#f5c29a","#d98a4f"], butter:[
 /* The venue: once the section is on screen a monkey swings across it on a long vine (left to right),
    revealing the name, address and map behind him, then swings off the other side */
 (function(){
-  const sec=document.getElementById("venue"), box=sec.querySelector(".venue-box"), clip=sec.querySelector(".swing-clip"), sw=document.getElementById("swing");
+  const sec=document.getElementById("venue"), box=sec.querySelector(".venue-box"), clip=sec.querySelector(".swing-clip"), sw=document.getElementById("swing"), rib=sec.querySelector(".h");
   if(matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
   sec.classList.add("await");
-  let R=300, mh=210, tmax=60, started=false;
+  let R=300, mh=210, py=40, tmax=60, started=false;
   function layout(){
-    const cr=clip.getBoundingClientRect(), br=box.getBoundingClientRect();
+    const cr=clip.getBoundingClientRect(), br=box.getBoundingClientRect(), hr=rib.getBoundingClientRect();
     mh=innerWidth<600 ? 270 : 340;
+    py=hr.top-cr.top+hr.height*.4;                        // the vine is tied on behind the middle of the ribbon
     const target=br.top-cr.top+br.height*.42;            // the monkey's body passes through the middle of the details
-    R=Math.max(160, target-mh*.72);
-    tmax=Math.min(75, Math.asin(Math.min(.97,(cr.width/2+mh*.45)/(R+mh*.72)))*180/Math.PI + 6);
-    sw.style.setProperty("--R",R+"px"); sw.style.setProperty("--mh",mh+"px");
+    R=Math.max(60, target-py-mh*.72);
+    tmax=Math.min(80, Math.asin(Math.min(.97,(cr.width/2+mh*.45)/(R+mh*.72)))*180/Math.PI + 8);
+    sw.style.setProperty("--py",py+"px"); sw.style.setProperty("--R",R+"px"); sw.style.setProperty("--mh",mh+"px");
   }
   function pose(a){                                      // a = vine angle in degrees (+ is to the left)
     sw.style.transform="rotate("+a+"deg)";
@@ -1078,6 +1058,7 @@ const PAL = { blush:["#f2b6c4","#d9768f"], peach:["#f5c29a","#d98a4f"], butter:[
     const step=now=>{
       const t=Math.min(1,(now-t0)/dur), e=(1-Math.cos(Math.PI*t))/2;   // a pendulum: slow at the ends, fastest in the middle
       pose(tmax-2*tmax*e);
+      sw.style.opacity=Math.max(0,Math.min(1,t/.12,(1-t)/.12));   // the vine fades in as he sets off and out as he leaves
       if(t<1) requestAnimationFrame(step);
       else { sec.classList.remove("await"); sec.classList.add("go"); box.style.removeProperty("--mx"); }
     };
@@ -1400,12 +1381,13 @@ tick(); setInterval(tick, 1000);
     panel.style.transformOrigin=(cx-pr.left)+"px "+(cy-pr.top)+"px";
     panel.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.15) rotate(-6deg)"}],{duration:450,easing:"ease-in",fill:"forwards"});
     const plane=document.createElement("div"); plane.className="plane"; plane.setAttribute("aria-hidden","true");
-    plane.innerHTML='<svg viewBox="0 0 64 40" width="72"><path d="M3 15 L61 3 L27 23 Z" fill="#fbf7ef" stroke="#3e5a44" stroke-width="1.8" stroke-linejoin="round"/><path d="M27 23 L61 3 L36 36 Z" fill="#dfe9d2" stroke="#3e5a44" stroke-width="1.8" stroke-linejoin="round"/><path d="M27 23 L30 32 L36 36" fill="#f2b6c4" stroke="#3e5a44" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    plane.innerHTML='<picture><source srcset="img/paper-plane.webp" type="image/webp"><img src="img/paper-plane.png" alt="" width="360" height="210"></picture>';
     document.body.appendChild(plane);
-    const at=(x,y,r,sc,o)=>({transform:`translate(${cx-36+x}px,${cy-22+y}px) rotate(${r}deg) scale(${sc})`,opacity:o});
+    // the picture already points up and to the right, with its dotted loop trailing behind
+    const at=(x,y,r,sc,o)=>({transform:`translate(${cx-60+x}px,${cy-35+y}px) rotate(${r}deg) scale(${sc})`,opacity:o});
     plane.animate([
-      at(0,0,0,.3,0), at(0,-10,-8,1,1), at(-50,-70,-35,1,1), at(-10,-150,-10,1,1),
-      at(innerWidth*.35,-innerHeight*.45,-18,.85,1), at(innerWidth,-innerHeight,-22,.6,0)
+      at(0,0,10,.3,0), at(0,-10,6,1,1), at(-30,-60,-8,1,1), at(10,-130,4,1,1),
+      at(innerWidth*.35,-innerHeight*.45,0,.85,1), at(innerWidth,-innerHeight,-4,.6,0)
     ],{duration:1700,delay:250,easing:"ease-in-out",fill:"forwards"}).onfinish=()=>{ plane.remove(); finish(); };
   }
   function showFailure(msg){
