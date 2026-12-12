@@ -73,12 +73,31 @@ function doGet() {
  */
 function setup() {
   ensureSheets_();
+  Logger.log('Your RSVPs are saved in: ' + spreadsheet_().getUrl());
 }
 
 /* ---------- helpers ---------- */
 
-function ensureSheets_() {
+/**
+ * Finds the Google Sheet to save into. If this script was opened from a Sheet
+ * (Extensions -> Apps Script) it uses that Sheet. Otherwise it creates one
+ * called "Wedding RSVPs" in your Drive the first time, and remembers it.
+ */
+function spreadsheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) return ss;
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('SHEET_ID');
+  if (id) {
+    try { return SpreadsheetApp.openById(id); } catch (e) { /* deleted: make a new one */ }
+  }
+  ss = SpreadsheetApp.create('Wedding RSVPs');
+  props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+
+function ensureSheets_() {
+  var ss = spreadsheet_();
 
   var sheet = ss.getSheetByName(RSVP_TAB);
   if (!sheet) sheet = ss.insertSheet(RSVP_TAB, 0);
