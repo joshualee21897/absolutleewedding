@@ -320,18 +320,15 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 .venue-art{width:120px;height:auto}
 .venue-art[hidden]{display:none}
 .venue{font-family:var(--display);font-style:italic;font-size:1.6rem;line-height:1.2}
-/* the monkey on its vine (pivots from the top) and the little map */
-.monkey{display:block;width:min(290px,76vw);margin:-4px auto -14px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 4%;-webkit-tap-highlight-color:transparent}
-.monkey img{display:block;width:100%;height:auto}
-.venue-sec.await .monkey{transform:translateX(-115vw) rotate(-35deg)}
-.venue-sec.await .venue-box{opacity:0;transform:translateY(18px)}
-.venue-sec.go .monkey{animation:swingIn 1.6s cubic-bezier(.3,.6,.35,1) both, monkeySway 3.4s ease-in-out 1.7s infinite}
-.venue-sec.go .venue-box{opacity:1;transform:none;transition:opacity .8s ease 1s, transform .8s ease 1s}
-.venue-sec.go .vpin{animation:pinDrop .7s cubic-bezier(.3,1.6,.5,1) 1.6s both}
-@keyframes swingIn{0%{transform:translateX(-115vw) rotate(-35deg)}55%{transform:translateX(5%) rotate(16deg)}74%{transform:translateX(-1%) rotate(-7deg)}88%{transform:rotate(3deg)}100%{transform:none}}
-@keyframes monkeySway{0%,100%{transform:none}50%{transform:rotate(2.5deg)}}
-.monkey.again{animation:monkeyAgain 1.2s ease-in-out!important}
-@keyframes monkeyAgain{0%,100%{transform:none}25%{transform:rotate(14deg)}55%{transform:rotate(-10deg)}80%{transform:rotate(4deg)}}
+/* the swinging monkey: a pendulum hung from above the section; JS sets the vine length and angle */
+.swing-clip{position:absolute;left:calc(50% - 50vw);width:100vw;top:-220px;bottom:0;overflow:hidden;pointer-events:none;z-index:4;display:none}
+.venue-sec.await .swing-clip{display:block}
+.swing{position:absolute;left:50%;top:0;width:0;height:var(--R,300px);transform-origin:0 0;will-change:transform}
+.swing-vine{position:absolute;left:-2px;top:0;width:4px;height:calc(100% + 4px);border-radius:2px;background:linear-gradient(90deg,#7d8f4f,#a8b56f 30%,#a8b56f 70%,#7d8f4f)}
+.swing-monkey{position:absolute;top:100%;left:0;height:var(--mh,210px);width:auto;max-width:none;transform:translateX(-63.4%)}
+/* until the monkey has passed, the details are hidden; they appear just behind him (soft edge) */
+.venue-sec.await .venue-box{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--mx,-90px) - 80px),transparent var(--mx,-90px));mask-image:linear-gradient(90deg,#000 calc(var(--mx,-90px) - 80px),transparent var(--mx,-90px))}
+.venue-sec.go .vpin{animation:pinDrop .7s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pinDrop{0%{transform:translateY(-24px);opacity:0}100%{transform:none;opacity:1}}
 .vmap{display:block;width:min(400px,100%);margin:4px auto 0;border-radius:18px;box-shadow:0 10px 28px rgba(60,70,40,.14)}
 .vmap svg{display:block;width:100%;height:auto}
@@ -605,8 +602,8 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
 
     <section class="venue-sec" id="venue">
       <h2 class="h">The Venue</h2>
-      <!-- a monkey swings in on its vine, then the venue details appear (tap it to swing again) -->
-      <button class="monkey" id="monkey" type="button" aria-label="Swing the monkey"><picture><source srcset="img/monkey-vine.webp" type="image/webp"><img src="img/monkey-vine.png" alt="" width="1000" height="667"></picture></button>
+      <!-- a monkey swings across the screen on a long vine; the venue details appear behind it as it passes -->
+      <div class="swing-clip" aria-hidden="true"><div class="swing" id="swing"><span class="swing-vine"></span><picture><source srcset="img/monkey-swing.webp" type="image/webp"><img class="swing-monkey" src="img/monkey-swing.png" alt="" width="250" height="600"></picture></div></div>
       <div class="venue-box">
       <img class="venue-art" id="venue-art" src="img/icon-resort.png" alt="" hidden>
       <p class="venue">Mandai Rainforest Resort<br>by Banyan Tree</p>
@@ -1054,15 +1051,42 @@ const PAL = { blush:["#f2b6c4","#d9768f"], peach:["#f5c29a","#d98a4f"], butter:[
   if(seen){ strips.forEach(s=>s.style.transform=end); land(false); }
 })();
 
-/* The venue: the monkey swings in when the section scrolls into view, then the details appear */
+/* The venue: once the section is on screen a monkey swings across it on a long vine (left to right),
+   revealing the name, address and map behind him, then swings off the other side */
 (function(){
-  const sec=document.getElementById("venue"), m=document.getElementById("monkey");
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const sec=document.getElementById("venue"), box=sec.querySelector(".venue-box"), clip=sec.querySelector(".swing-clip"), sw=document.getElementById("swing");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
   sec.classList.add("await");
-  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ sec.classList.remove("await"); sec.classList.add("go"); io.disconnect(); } }); },{threshold:.25});
-  io.observe(sec);
-  m.addEventListener("click",()=>{ if(!sec.classList.contains("go")) return; m.classList.remove("again"); void m.offsetWidth; m.classList.add("again"); });
-  m.addEventListener("animationend",e=>{ if(e.animationName==="monkeyAgain") m.classList.remove("again"); });
+  let R=300, mh=210, tmax=60, started=false;
+  function layout(){
+    const cr=clip.getBoundingClientRect(), br=box.getBoundingClientRect();
+    mh=innerWidth<600 ? 270 : 340;
+    const target=br.top-cr.top+br.height*.42;            // the monkey's body passes through the middle of the details
+    R=Math.max(160, target-mh*.72);
+    tmax=Math.min(75, Math.asin(Math.min(.97,(cr.width/2+mh*.45)/(R+mh*.72)))*180/Math.PI + 6);
+    sw.style.setProperty("--R",R+"px"); sw.style.setProperty("--mh",mh+"px");
+  }
+  function pose(a){                                      // a = vine angle in degrees (+ is to the left)
+    sw.style.transform="rotate("+a+"deg)";
+    const cr=clip.getBoundingClientRect(), br=box.getBoundingClientRect();
+    const mx=cr.width/2 - (R+mh*.6)*Math.sin(a*Math.PI/180);   // where the monkey is, across the screen
+    box.style.setProperty("--mx",(mx-(br.left-cr.left)+30)+"px");
+  }
+  function go(){
+    if(started) return; started=true; layout(); pose(tmax);
+    const t0=performance.now(), dur=2800;
+    const step=now=>{
+      const t=Math.min(1,(now-t0)/dur), e=(1-Math.cos(Math.PI*t))/2;   // a pendulum: slow at the ends, fastest in the middle
+      pose(tmax-2*tmax*e);
+      if(t<1) requestAnimationFrame(step);
+      else { sec.classList.remove("await"); sec.classList.add("go"); box.style.removeProperty("--mx"); }
+    };
+    requestAnimationFrame(step);
+  }
+  layout(); pose(tmax);
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ io.disconnect(); setTimeout(go,250); } }); },{threshold:.4});
+  io.observe(box);
+  addEventListener("resize",()=>{ if(!started){ layout(); pose(tmax); } });
 })();
 
 /* Our story: childhood photos in the heart frames, and the little string heart pulses once when it comes into view */
