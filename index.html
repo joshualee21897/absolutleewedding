@@ -324,10 +324,17 @@ p.copy{max-width:42ch;margin:0 auto;font-size:1rem}
 .swing-clip{position:absolute;left:calc(50% - 50vw);width:100vw;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:2;display:none}
 .venue-sec > .h{z-index:3}                 /* the ribbon sits in front: the vine hangs from behind it */
 .venue-sec > .venue-box{position:relative;z-index:1}
-.venue-sec.await .swing-clip{display:block}
+.venue-sec.monkey-on .swing-clip{display:block}
+.venue-sec.monkey-on .venue-box{margin-top:150px}      /* a little stage under the ribbon where the monkey hangs out afterwards */
+@media (min-width:900px){ .venue-sec.monkey-on .venue-box{margin-top:190px} }
+.swing.playable .swing-monkey{pointer-events:auto;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.swing.playable.dragging .swing-monkey{cursor:grabbing}
+.monkey-hint{position:absolute;left:0;right:0;top:-30px;font-size:.82rem;line-height:1.3;color:var(--ink2);text-shadow:var(--glow);opacity:0;transition:opacity .6s;pointer-events:none}
+.monkey-hint.show{opacity:1}
+.monkey-hint[hidden]{display:none}
 .swing{position:absolute;left:50%;top:var(--py,40px);width:0;opacity:0;height:var(--R,300px);transform-origin:0 0;will-change:transform}
 .swing-vine{position:absolute;left:-2px;top:0;width:4px;height:calc(100% + 4px);border-radius:2px;background:linear-gradient(90deg,#7d8f4f,#a8b56f 30%,#a8b56f 70%,#7d8f4f)}
-.swing-monkey{position:absolute;top:100%;left:0;height:var(--mh,210px);width:auto;max-width:none;transform:translateX(-63.4%)}
+.swing-monkey{position:absolute;top:100%;left:0;height:var(--mh,210px);width:auto;max-width:none;transform:translateX(-63.4%);pointer-events:none;-webkit-user-drag:none}
 /* until the monkey has passed, the details are hidden; they appear just behind him (soft edge) */
 .venue-sec.await .venue-box{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--mx,-90px) - 80px),transparent var(--mx,-90px));mask-image:linear-gradient(90deg,#000 calc(var(--mx,-90px) - 80px),transparent var(--mx,-90px))}
 .vmap{display:block;width:min(460px,100%);margin:4px auto 0;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(60,70,40,.14)}
@@ -601,6 +608,7 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);
       <!-- a monkey swings across the screen on a long vine; the venue details appear behind it as it passes -->
       <div class="swing-clip" aria-hidden="true"><div class="swing" id="swing"><span class="swing-vine"></span><picture><source srcset="img/monkey-swing.webp" type="image/webp"><img class="swing-monkey" src="img/monkey-swing.png" alt="" width="250" height="600"></picture></div></div>
       <div class="venue-box">
+      <p class="monkey-hint" id="monkey-hint" hidden>psst… tap the monkey, or drag him for a swing 🐒</p>
       <img class="venue-art" id="venue-art" src="img/icon-resort.png" alt="" hidden>
       <p class="venue">Mandai Rainforest Resort<br>by Banyan Tree</p>
       <p class="copy">60 Mandai Lake Road, Singapore 729979</p>
@@ -1031,43 +1039,107 @@ const PAL = { blush:["#f2b6c4","#d9768f"], peach:["#f5c29a","#d98a4f"], butter:[
 })();
 
 /* The venue: once the section is on screen a monkey swings across it on a long vine (left to right),
-   revealing the name, address and map behind him, then swings off the other side */
+   revealing the name, address and map behind him. He then swings back in, climbs up to hang under the ribbon,
+   and guests can play with him: drag him and let go to swing, or tap him to boing on his stretchy vine. */
 (function(){
-  const sec=document.getElementById("venue"), box=sec.querySelector(".venue-box"), clip=sec.querySelector(".swing-clip"), sw=document.getElementById("swing"), rib=sec.querySelector(".h");
+  const sec=document.getElementById("venue"), box=sec.querySelector(".venue-box"), clip=sec.querySelector(".swing-clip"),
+        sw=document.getElementById("swing"), rib=sec.querySelector(".h"), img=sw.querySelector(".swing-monkey"), hint=document.getElementById("monkey-hint");
   if(matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
-  sec.classList.add("await");
-  let R=300, mh=210, py=40, tmax=60, started=false;
+  sec.classList.add("monkey-on","await");
+  const D=Math.PI/180, MAX=80*D;
+  let W=390, px=195, py=40, Rlong=300, mhBig=270, Rrest=8, mhRest=220, tmax=60*D;
+  let R=300, mh=270, th=0, om=0, st=0, sv=0;         // vine length, monkey size, angle (+ = to the left), angular speed, vine stretch
+  let phase="wait", running=false, onScreen=true, last=0, idle=0, drag=null, played=false;
+
   function layout(){
     const cr=clip.getBoundingClientRect(), br=box.getBoundingClientRect(), hr=rib.getBoundingClientRect();
-    mh=innerWidth<600 ? 270 : 340;
-    py=hr.top-cr.top+hr.height*.4;                        // the vine is tied on behind the middle of the ribbon
-    const target=br.top-cr.top+br.height*.42;            // the monkey's body passes through the middle of the details
-    R=Math.max(60, target-py-mh*.72);
-    tmax=Math.min(80, Math.asin(Math.min(.97,(cr.width/2+mh*.45)/(R+mh*.72)))*180/Math.PI + 8);
-    sw.style.setProperty("--py",py+"px"); sw.style.setProperty("--R",R+"px"); sw.style.setProperty("--mh",mh+"px");
+    W=cr.width; px=W/2; py=hr.top-cr.top+hr.height*.4;     // the vine is tied on behind the middle of the ribbon
+    mhBig=innerWidth<600 ? 270 : 340;
+    Rlong=Math.max(60, (br.top-cr.top+br.height*.42) - py - mhBig*.72);   // the big swing passes through the middle of the details
+    tmax=Math.min(80, Math.asin(Math.min(.97,(W/2+mhBig*.45)/(Rlong+mhBig*.72)))/D + 8)*D;
+    mhRest=Math.max(140, Math.min(mhBig, (br.top-cr.top-34) - (py+Rrest)));  // fits in the stage above the details (leaving room for the hint)
+    sw.style.setProperty("--py",py+"px");
+    if(phase==="free"){ R=Rrest; mh=mhRest; }
   }
-  function pose(a){                                      // a = vine angle in degrees (+ is to the left)
-    sw.style.transform="rotate("+a+"deg)";
+  function render(){
+    sw.style.transform="rotate("+(th/D).toFixed(3)+"deg)";
+    sw.style.setProperty("--R",(R+st).toFixed(1)+"px"); sw.style.setProperty("--mh",mh.toFixed(1)+"px");
+  }
+  function revealAt(){                                   // the details show up just behind the monkey
     const cr=clip.getBoundingClientRect(), br=box.getBoundingClientRect();
-    const mx=cr.width/2 - (R+mh*.6)*Math.sin(a*Math.PI/180);   // where the monkey is, across the screen
+    const mx=px - (R+mh*.6)*Math.sin(th);
     box.style.setProperty("--mx",(mx-(br.left-cr.left)+30)+"px");
   }
-  function go(){
-    if(started) return; started=true; layout(); pose(tmax);
+
+  // 1) the big swing across (scripted, so it always reveals everything)
+  function across(){
+    phase="across"; layout(); R=Rlong; mh=mhBig; th=tmax; render(); revealAt();
     const t0=performance.now(), dur=2800;
     const step=now=>{
       const t=Math.min(1,(now-t0)/dur), e=(1-Math.cos(Math.PI*t))/2;   // a pendulum: slow at the ends, fastest in the middle
-      pose(tmax-2*tmax*e);
-      sw.style.opacity=Math.max(0,Math.min(1,t/.12,(1-t)/.12));   // the vine fades in as he sets off and out as he leaves
-      if(t<1) requestAnimationFrame(step);
-      else { sec.classList.remove("await"); sec.classList.add("go"); box.style.removeProperty("--mx"); }
+      th=tmax-2*tmax*e; render(); revealAt();
+      sw.style.opacity=Math.min(1,t/.12);
+      if(t<1) return requestAnimationFrame(step);
+      sec.classList.remove("await"); sec.classList.add("go"); box.style.removeProperty("--mx");
+      phase="back"; om=0; start();                       // 2) he swings back in and climbs up his vine
     };
     requestAnimationFrame(step);
   }
-  layout(); pose(tmax);
-  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ io.disconnect(); setTimeout(go,250); } }); },{threshold:.4});
+
+  // physics: a damped pendulum, plus a springy vine for the boing
+  function tick(now){
+    if(!running) return;
+    const dt=Math.min(.033,(now-last)/1000||.016); last=now;
+    if(phase==="back"){
+      const k=Math.min(1,dt*1.5); R+=(Rrest-R)*k; mh+=(mhRest-mh)*k;
+      if(Math.abs(R-Rrest)<1.5){ R=Rrest; mh=mhRest; phase="free"; sw.classList.add("playable"); hint.hidden=false; requestAnimationFrame(()=>hint.classList.add("show")); }
+    }
+    if(!drag){
+      const L=R+st+mh*.7;
+      om+=(-(2600/L)*Math.sin(th) - (phase==="back"?1.4:.9)*om)*dt; th+=om*dt;
+      if(th>MAX){ th=MAX; om=-Math.abs(om)*.3; } if(th<-MAX){ th=-MAX; om=Math.abs(om)*.3; }
+    }
+    sv+=(-110*st - 6*sv)*dt; st+=sv*dt;                  // the vine stretches and springs back
+    if(phase==="free" && !drag){                         // left alone, he gives himself a little swing now and then
+      idle+=dt;
+      if(idle>7 && Math.abs(om)<.08 && Math.abs(th)<.03){ idle=0; om+=(Math.random()<.5?-1:1)*(.7+Math.random()*.5); }
+    }
+    render();
+    if(onScreen) requestAnimationFrame(tick); else running=false;
+  }
+  function start(){ if(running) return; running=true; last=performance.now(); requestAnimationFrame(tick); }
+
+  // 3) playing with him
+  const local=e=>{ const cr=clip.getBoundingClientRect(); return {x:e.clientX-cr.left, y:e.clientY-cr.top}; };
+  function firstPlay(){ if(played) return; played=true; hint.classList.remove("show"); setTimeout(()=>hint.hidden=true,700); }
+  img.addEventListener("pointerdown",e=>{
+    if(phase!=="free") return;
+    e.preventDefault(); img.setPointerCapture(e.pointerId);
+    drag={x:e.clientX, y:e.clientY, t:performance.now(), moved:false, lt:performance.now()}; idle=0; start();
+  });
+  img.addEventListener("pointermove",e=>{
+    if(!drag) return;
+    if(!drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){ drag.moved=true; sw.classList.add("dragging"); firstPlay(); }
+    if(!drag.moved) return;
+    const p=local(e), now=performance.now();
+    let a=Math.atan2(-(p.x-px), Math.max(20,p.y-py)); a=Math.max(-MAX,Math.min(MAX,a));
+    const dt=Math.max(.008,(now-drag.lt)/1000); om=(a-th)/dt; th=a; drag.lt=now; render();
+  });
+  const up=e=>{
+    if(!drag) return;
+    if(!drag.moved && performance.now()-drag.t<450){   // a tap: boing!
+      sv+=480+Math.random()*120; om+=(Math.random()<.5?-1:1)*(1.4+Math.random()*1.2); firstPlay();
+    }
+    om=Math.max(-7,Math.min(7,om)); drag=null; sw.classList.remove("dragging"); idle=0; start();
+  };
+  img.addEventListener("pointerup",up); img.addEventListener("pointercancel",up);
+
+  layout(); th=tmax; R=Rlong; mh=mhBig; render();
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ io.disconnect(); setTimeout(across,250); } }); },{threshold:.4});
   io.observe(box);
-  addEventListener("resize",()=>{ if(!started){ layout(); pose(tmax); } });
+  // only animate while the section is on screen (saves battery)
+  new IntersectionObserver(es=>{ es.forEach(e=>{ onScreen=e.isIntersecting; if(onScreen && (phase==="back"||phase==="free")) start(); }); }).observe(sec);
+  addEventListener("resize",()=>{ layout(); if(phase==="wait"){ th=tmax; R=Rlong; mh=mhBig; } render(); });
 })();
 
 /* Our story: childhood photos in the heart frames, and the little string heart pulses once when it comes into view */
